@@ -1,0 +1,376 @@
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.enum.text import PP_ALIGN
+from pptx.dml.color import RGBColor
+
+def create_presentation():
+    # Create a presentation object
+    prs = Presentation()
+
+    # Define colors (CMYK Cyan & Magenta inspired)
+    COLOR_PRIMARY = RGBColor(0, 174, 239)   # Cyan
+    COLOR_SECONDARY = RGBColor(236, 0, 140) # Magenta
+    COLOR_DARK = RGBColor(26, 26, 26)       # Dark Charcoal
+    COLOR_WHITE = RGBColor(255, 255, 255)
+
+    def set_slide_background(slide, color):
+        background = slide.background
+        fill = background.fill
+        fill.solid()
+        fill.fore_color.rgb = color
+
+    def add_title_slide(prs, title_text, subtitle_text, footer_text):
+        slide_layout = prs.slide_layouts[0] # Title Slide
+        slide = prs.slides.add_slide(slide_layout)
+        
+        # Set background to dark
+        set_slide_background(slide, COLOR_DARK)
+
+        # Title
+        title = slide.shapes.title
+        title.text = title_text
+        title.text_frame.paragraphs[0].font.color.rgb = COLOR_WHITE
+        title.text_frame.paragraphs[0].font.bold = True
+        title.text_frame.paragraphs[0].font.size = Pt(44)
+
+        # Subtitle
+        subtitle = slide.placeholders[1]
+        subtitle.text = subtitle_text
+        subtitle.text_frame.paragraphs[0].font.color.rgb = COLOR_PRIMARY
+        subtitle.text_frame.paragraphs[0].font.size = Pt(24)
+
+        # Footer
+        left = Inches(1)
+        top = Inches(7.5)
+        width = Inches(8)
+        height = Inches(1)
+        textbox = slide.shapes.add_textbox(left, top, width, height)
+        tf = textbox.text_frame
+        p = tf.add_paragraph()
+        p.text = footer_text
+        p.font.color.rgb = COLOR_WHITE
+        p.font.size = Pt(12)
+        p.alignment = PP_ALIGN.CENTER
+
+    def add_content_slide(prs, title_text, content_points, footer_text="PT. Advistamedia Multi Kreasi"):
+        slide_layout = prs.slide_layouts[1] # Title and Content
+        slide = prs.slides.add_slide(slide_layout)
+        
+        # White background default
+        
+        # Title
+        title = slide.shapes.title
+        title.text = title_text
+        title.text_frame.paragraphs[0].font.color.rgb = COLOR_DARK
+        title.text_frame.paragraphs[0].font.bold = True
+        title.text_frame.paragraphs[0].font.size = Pt(32)
+        
+        # Add a colored bar under title
+        left = Inches(1)
+        top = Inches(1.8)
+        width = Inches(8)
+        height = Inches(0.1)
+        shape = slide.shapes.add_shape(1, left, top, width, height) # 1 is msoShapeRectangle
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = COLOR_SECONDARY
+        shape.line.fill.background()
+
+        # Content
+        body_shape = slide.placeholders[1]
+        tf = body_shape.text_frame
+        tf.clear()  # Clear existing empty paragraph
+
+        for point in content_points:
+            p = tf.add_paragraph()
+            p.text = point
+            p.font.color.rgb = COLOR_DARK
+            p.font.size = Pt(18)
+            p.space_after = Pt(10)
+            # Simple bullet logic
+            if point.startswith("•"):
+                p.level = 0
+            elif point.startswith("  -"):
+                p.level = 1
+                p.text = point.strip()
+
+        # Footer
+        left = Inches(1)
+        top = Inches(7.5)
+        width = Inches(8)
+        height = Inches(0.5)
+        textbox = slide.shapes.add_textbox(left, top, width, height)
+        tf_foot = textbox.text_frame
+        p_foot = tf_foot.add_paragraph()
+        p_foot.text = footer_text
+        p_foot.font.color.rgb = COLOR_DARK
+        p_foot.font.size = Pt(10)
+        p_foot.alignment = PP_ALIGN.RIGHT
+
+    # --- SLIDE 1: COVER ---
+    add_title_slide(
+        prs, 
+        "Penggunaan Media Sosial sebagai Sarana Komunikasi & Pemasaran Digital", 
+        "Mendukung Kompetensi Kerja Unit M.70MKT00.012.1", 
+        "PT. Advistamedia Multi Kreasi | KKNI Level 3"
+    )
+
+    # --- SLIDE 2: IDENTITAS MODUL ---
+    add_content_slide(
+        prs,
+        "Identitas Modul",
+        [
+            "Bidang: Komunikasi dan Pemasaran Digital",
+            "Unit Kompetensi: M.70MKT00.012.1",
+            "Judul: Penggunaan Media Sosial sebagai Sarana Komunikasi...",
+            "Sasaran: Peserta Pelatihan & Calon Instruktur Junior",
+            "Metode: Teori, Demonstrasi, Praktik, Diskusi, Evaluasi",
+            "Produk Praktik: Konten Promosi Digital & Rencana Publikasi",
+            "Penilaian: Pengetahuan, Keterampilan, dan Sikap Kerja"
+        ]
+    )
+
+    # --- SLIDE 3: LATAR BELAKANG ---
+    add_content_slide(
+        prs,
+        "BAB I: Latar Belakang",
+        [
+            "Perkembangan teknologi digital menjadikan media sosial sarana penting untuk:",
+            "• Menyampaikan informasi & berinteraksi dengan pelanggan",
+            "• Membangun citra organisasi",
+            "• Memasarkan produk/jasa secara efektif",
+            "",
+            "Penggunaan profesional memerlukan:",
+            "• Perencanaan matang & pemahaman target pelanggan",
+            "• Pemilihan platform yang tepat",
+            "• Penyusunan konten & pemeriksaan materi",
+            "• Pemanfaatan fitur platform secara efektif",
+            "",
+            "Referensi: Dokumen SKKNI Bidang Pemasaran (JDIH Kemendag)"
+        ]
+    )
+
+    # --- SLIDE 4: TUJUAN PELATIHAN ---
+    add_content_slide(
+        prs,
+        "Tujuan Pembelajaran",
+        [
+            "Setelah pelatihan, peserta mampu:",
+            "1. Menentukan kebutuhan organisasi & tujuan komunikasi digital.",
+            "2. Mengidentifikasi target audiens sesuai strategi pemasaran.",
+            "3. Memilih media sosial & aplikasi daring yang sesuai.",
+            "4. Menyiapkan pilar konten berdasarkan kebutuhan komunikasi.",
+            "5. Memeriksa kesesuaian isi, bahasa, dan tujuan konten.",
+            "6. Menggunakan fitur platform untuk membuat & memublikasikan konten.",
+            "7. Menggunakan tautan aktif & memahami distribusi konten.",
+            "8. Menunjukkan sikap kerja profesional, teliti, & bertanggung jawab."
+        ]
+    )
+
+    # --- SLIDE 5: SASARAN & ALOKASI WAKTU ---
+    add_content_slide(
+        prs,
+        "Sasaran Peserta & Alokasi Waktu",
+        [
+            "Sasaran Peserta:",
+            "• Peserta pelatihan pemasaran digital",
+            "• Staf pemasaran dan komunikasi",
+            "• Pengelola media sosial organisasi",
+            "• Pelaku usaha yang menggunakan media digital",
+            "• Calon instruktur KKNI Level 3",
+            "",
+            "Alokasi Waktu:",
+            "• Rancangan awal: 60 JP x 45 menit",
+            "• Durasi dapat disesuaikan dengan program pelatihan resmi lembaga."
+        ]
+    )
+
+    # --- SLIDE 6: MATERI 1 - KEBUTUHAN ORGANISASI ---
+    add_content_slide(
+        prs,
+        "Materi 1: Menentukan Kebutuhan Organisasi",
+        [
+            "Elemen Kompetensi 1 (KUK 1.1–1.4)",
+            "",
+            "A. Pengertian:",
+            "Kebutuhan informasi, promosi, interaksi, serta hubungan dengan pelanggan.",
+            "",
+            "B. Rancangan Aksi Strategis minimal berisi:",
+            "• Tujuan pemasaran & Target audiens",
+            "• Produk/Jasa & Platform yang digunakan",
+            "• Jenis konten, Jadwal publikasi, Indikator keberhasilan",
+            "",
+            "Contoh Kasus Percetakan:",
+            "• Produk: Buku Yasin Custom",
+            "• Target: Keluarga di Ciputat",
+            "• Media: WhatsApp Business, Instagram, Google Business Profile"
+        ]
+    )
+
+    # --- SLIDE 7: PEMILIHAN PLATFORM & TOOLS ---
+    add_content_slide(
+        prs,
+        "Memilih Media Sosial & Aplikasi Pendukung",
+        [
+            "Platform Utama:",
+            "• WhatsApp Business: Komunikasi langsung, katalog, tindak lanjut.",
+            "• Instagram: Portofolio visual, Reels, Stories, branding.",
+            "• TikTok: Video pendek, demonstrasi proses, edukasi.",
+            "• Google Business Profile: Informasi usaha, ulasan, pencarian lokal.",
+            "",
+            "Aplikasi Pendukung:",
+            "• Canva: Desain grafis promosi.",
+            "• CapCut: Editing video.",
+            "• Google Drive/Sheets: Penyimpanan berkas & jadwal konten.",
+            "• Analitik Platform: Evaluasi kinerja."
+        ]
+    )
+
+    # --- SLIDE 8: MATERI 2 - PILAR KONTEN ---
+    add_content_slide(
+        prs,
+        "Materi 2: Mempersiapkan Pilar Konten",
+        [
+            "Elemen Kompetensi 2 (KUK 2.1–2.4)",
+            "",
+            "Pilar Konten Bisnis Percetakan:",
+            "1. Edukasi: Cara memilih bahan cetak, tips perawatan.",
+            "2. Produk: Foto hasil cetak, variasi desain.",
+            "3. Kepercayaan: Testimoni pelanggan, proses produksi.",
+            "4. Promosi: Penawaran khusus, info pemesanan.",
+            "",
+            "Sumber Informasi:",
+            "• Data produk, katalog, dokumentasi kerja.",
+            "• Pastikan hak cipta foto/musik/logo telah diperiksa."
+        ]
+    )
+
+    # --- SLIDE 9: CHECKLIST PUBLIKASI ---
+    add_content_slide(
+        prs,
+        "Checklist Sebelum Publikasi",
+        [
+            "Pastikan hal berikut sebelum mengunggah:",
+            "",
+            "✅ Informasi produk dan harga sudah benar.",
+            "✅ Bahasa sesuai dengan target audiens.",
+            "✅ Foto dan desain layak publikasi (tidak buram).",
+            "✅ Nomor kontak dan tautan (link) sudah benar & aktif.",
+            "✅ Konten sesuai dengan tujuan pemasaran.",
+            "✅ Hak penggunaan foto, musik, dan materi sudah jelas.",
+            "✅ Persetujuan pihak berwenang telah diperoleh."
+        ]
+    )
+
+    # --- SLIDE 10: MATERI 3 - FUNGSI PLATFORM ---
+    add_content_slide(
+        prs,
+        "Materi 3: Memanfaatkan Fungsi Platform",
+        [
+            "Elemen Kompetensi 3 (KUK 3.1–3.4)",
+            "",
+            "A. Format Konten:",
+            "• Foto/Carousel, Video Pendek, Stories, Teks+Link, Katalog.",
+            "",
+            "B. Persiapan Berkas:",
+            "• Ukuran/rasio sesuai platform.",
+            "• Teks mudah dibaca, gambar tajam, audio jelas.",
+            "",
+            "C. Optimasi Algoritma:",
+            "• Publikasikan konten relevan.",
+            "• Judul/keterangan jelas.",
+            "• Bangun interaksi wajar, hindari spam/interaksi palsu."
+        ]
+    )
+
+    # --- SLIDE 11: STRATEGI PELAKSANAAN ---
+    add_content_slide(
+        prs,
+        "BAB III: Strategi Pelaksanaan Pelatihan",
+        [
+            "Metode Pembelajaran:",
+            "• Ceramah Interaktif, Demonstrasi, Praktik Langsung, Diskusi, Umpan Balik.",
+            "",
+            "Contoh Pembagian Waktu (60 JP):",
+            "• Orientasi: 4 JP",
+            "• Menentukan Kebutuhan Organisasi: 12 JP",
+            "• Mempersiapkan Pilar Konten: 16 JP",
+            "• Memanfaatkan Fungsi Platform: 16 JP",
+            "• Praktik Terintegrasi & Umpan Balik: 8 JP",
+            "• Evaluasi & Tindak Lanjut: 4 JP"
+        ]
+    )
+
+    # --- SLIDE 12: LEMBAR KERJA PRAKTIK ---
+    add_content_slide(
+        prs,
+        "BAB IV: Lembar Kerja Praktik Peserta",
+        [
+            "LK-01: Perencanaan Media Sosial",
+            "• Isi: Nama usaha, produk, target audiens, tujuan, platform, jenis konten.",
+            "",
+            "LK-02: Praktik Membuat Konten",
+            "Tugas Peserta:",
+            "1. Tentukan satu produk/jasa.",
+            "2. Buat satu desain promosi atau video pendek.",
+            "3. Tulis keterangan unggahan (caption) & Call to Action (CTA).",
+            "4. Tambahkan tautan aktif jika relevan.",
+            "5. Periksa konten menggunakan Checklist.",
+            "6. Presentasikan alasan pemilihan platform & format."
+        ]
+    )
+
+    # --- SLIDE 13: EVALUASI PEMBELAJARAN ---
+    add_content_slide(
+        prs,
+        "BAB V: Evaluasi Pembelajaran",
+        [
+            "Tes Pengetahuan (Contoh Soal):",
+            "• Apa yang ditentukan sebelum memilih platform? (Jawab: Tujuan & Target)",
+            "• Apa fungsi pilar konten? (Jawab: Menjaga tema komunikasi terarah)",
+            "",
+            "Rubrik Penilaian Praktik:",
+            "• Ketepatan target audiens & tujuan: 20%",
+            "• Kesesuaian pemilihan platform: 15%",
+            "• Kualitas & relevansi konten: 25%",
+            "• Ketepatan berkas & tautan: 15%",
+            "• Pemeriksaan & persetujuan: 15%",
+            "• Komunikasi & sikap kerja: 10%",
+            "",
+            "Interpretasi Nilai: 86-100 (Sangat Baik), 76-85 (Baik)"
+        ]
+    )
+
+    # --- SLIDE 14: MICROTEACHING ---
+    add_content_slide(
+        prs,
+        "BAB VI: Persiapan Microteaching (15 Menit)",
+        [
+            "Topik: Membuat konten promosi berdasarkan target audiens.",
+            "",
+            "Rundown Mengajar:",
+            "• 0–2 Menit: Pembukaan & Pertanyaan Pemantik.",
+            "• 2–5 Menit: Penyampaian Konsep (Target, Platform, Pilar).",
+            "• 5–9 Menit: Demonstrasi (Contoh: Buku Yasin Custom).",
+            "• 9–12 Menit: Praktik Peserta (Buat 1 kalimat promo + CTA).",
+            "• 12–14 Menit: Evaluasi & Alasan Pemilihan Platform.",
+            "• 14–15 Menit: Penutup & Rangkuman.",
+            "",
+            "Kalimat Kunci Instruktur:",
+            "'Konten tidak sekadar menarik, tetapi harus mendukung tujuan organisasi.'"
+        ]
+    )
+
+    # --- SLIDE 15: PENUTUP ---
+    add_title_slide(
+        prs, 
+        "Terima Kasih", 
+        "Siap Menjadi Ahli Pemasaran Digital Percetakan?", 
+        "PT. Advistamedia Multi Kreasi\nDokumen Bahan Ajar & Persiapan Asesmen"
+    )
+
+    # Save the presentation
+    prs.save('Presentasi_Percetakan_Online.pptx')
+    print("Presentasi berhasil dibuat: Presentasi_Percetakan_Online.pptx")
+
+if __name__ == "__main__":
+    create_presentation()
